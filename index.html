@@ -212,6 +212,13 @@
           <label>Quantidade em estoque
             <input type="number" id="produto-quantidade" min="0" step="1" value="0" required />
           </label>
+          <label>Categoria
+            <select id="produto-categoria" required>
+              <option value="material" selected>Material</option>
+              <option value="epi">EPI</option>
+              <option value="outro">Outro</option>
+            </select>
+          </label>
           <label>Foto do produto <span class="muted small">(opcional)</span>
             <input type="file" id="produto-foto" accept="image/*" />
           </label>
@@ -232,6 +239,12 @@
             <button type="button" id="estoque-imprimir-btn" class="secondary-btn">🖨️ Imprimir / baixar lista</button>
           </div>
         </div>
+        <div class="categoria-filtro" id="estoque-categoria-filtro">
+          <button type="button" class="categoria-filtro-btn active" data-categoria="">Todos</button>
+          <button type="button" class="categoria-filtro-btn" data-categoria="material">Material</button>
+          <button type="button" class="categoria-filtro-btn" data-categoria="epi">EPI</button>
+          <button type="button" class="categoria-filtro-btn" data-categoria="outro">Outro</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -239,12 +252,13 @@
                 <th>Foto</th>
                 <th>SKU</th>
                 <th>Produto</th>
+                <th>Categoria</th>
                 <th>Quantidade</th>
                 <th></th>
               </tr>
             </thead>
             <tbody id="produtos-body">
-              <tr><td colspan="5" class="muted">Carregando...</td></tr>
+              <tr><td colspan="6" class="muted">Carregando...</td></tr>
             </tbody>
           </table>
         </div>
@@ -264,6 +278,13 @@
       <input type="hidden" id="edit-id" />
       <label>Nome
         <input type="text" id="edit-nome" required />
+      </label>
+      <label>Categoria
+        <select id="edit-categoria" required>
+          <option value="material">Material</option>
+          <option value="epi">EPI</option>
+          <option value="outro">Outro</option>
+        </select>
       </label>
       <label>Foto <span class="muted small">(opcional)</span>
         <input type="file" id="edit-foto" accept="image/*" />
@@ -325,7 +346,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

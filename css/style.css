@@ -365,6 +365,30 @@ tr:last-child td { border-bottom: none; }
 }
 .badge.entrada { background: #e7f7ee; color: var(--verde); }
 .badge.saida { background: #fdecec; color: var(--vermelho); }
+.badge.cat-material { background: var(--azul-claro); color: var(--azul-escuro); }
+.badge.cat-epi { background: #fff1e2; color: var(--laranja); }
+.badge.cat-outro { background: #eceff1; color: var(--muted); }
+
+.categoria-filtro {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.categoria-filtro-btn {
+  background: var(--azul-claro);
+  color: var(--azul-escuro);
+  border: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.categoria-filtro-btn.active {
+  background: var(--azul-escuro);
+  color: var(--branco);
+}
 .link-btn {
   background: none;
   border: none;

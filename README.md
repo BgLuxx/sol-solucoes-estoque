@@ -85,14 +85,31 @@ novo).
   condomínios) e uma observação (opcional, ex.: motivo da saída); desconta
   do estoque do depósito atual. Se pedir mais do que tem em estoque, o site
   avisa e não deixa completar.
-- **Estoque Geral** — cadastra produtos novos (nome, quantidade inicial e
-  foto opcional — o SKU é gerado automaticamente) dentro do depósito
-  escolhido no momento; lista os produtos desse depósito, com opção de
-  editar nome/foto ou excluir (só é possível excluir um produto que ainda
-  não tem nenhuma entrada/saída registrada).
+- **Estoque Geral** — cadastra produtos novos (nome, quantidade inicial,
+  categoria e foto opcional — o SKU é gerado automaticamente) dentro do
+  depósito escolhido no momento; lista os produtos desse depósito, com
+  filtro por categoria (botões Todos/Material/EPI/Outro), opção de editar
+  nome/categoria/foto, **emprestar** pra outro depósito ou excluir (só é
+  possível excluir um produto que ainda não tem nenhuma entrada/saída
+  registrada).
+  - **Categoria** — todo produto é Material, EPI ou Outro (escolhido ao
+    cadastrar ou editar). Serve pra filtrar a lista e pra separar na
+    impressão/contagem física.
+  - **Emprestar** — manda uma quantidade de um produto pro outro depósito
+    (ex.: SOL 1 → SOL 2), descontando daqui e somando lá (cria o produto lá
+    se ainda não existir, copiando a foto e a categoria). O estoque daqui
+    **pode ficar negativo de propósito** — isso é o jeito do site mostrar
+    "devo X unidades desse produto". Quando você comprar e der Entrada de
+    novo, a soma simples já resolve a dívida sozinha (ex.: -1 + 3 = 2). Os
+    dois lados do empréstimo ficam registrados no histórico, marcados com
+    🔁 Empréstimo.
+  - **Imprimir / baixar lista** — gera numa aba nova uma lista (agrupada por
+    categoria) de todos os produtos do depósito atual, com colunas em
+    branco pra "Contagem física" e "Diferença", pronta pra imprimir ou
+    salvar como PDF.
 
-O site não guarda mais valor/preço dos produtos — só nome, quantidade e
-foto, pra manter a tela limpa.
+O site não guarda mais valor/preço dos produtos — só nome, categoria,
+quantidade e foto, pra manter a tela limpa.
 
 ## Editar a lista de depósitos (estoques separados)
 

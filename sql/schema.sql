@@ -40,6 +40,40 @@ alter table produtos add column if not exists foto text;
 alter table produtos add column if not exists deposito text not null default 'SOL 1';
 create index if not exists idx_produtos_deposito on produtos (deposito);
 
+-- Categoria do produto: Material, EPI ou Outro. Existe dentro de cada
+-- depósito (é só mais uma informação do produto, igual o nome e a foto).
+-- Todos os produtos que já existiam entram como "material" por padrão.
+alter table produtos add column if not exists categoria text not null default 'material';
+alter table produtos drop constraint if exists produtos_categoria_check;
+alter table produtos add constraint produtos_categoria_check check (categoria in ('material', 'epi', 'outro'));
+create index if not exists idx_produtos_categoria on produtos (categoria);
+
+-- Tentativa automática de identificar quais produtos já cadastrados são
+-- EPI, pelo nome (ex.: luva, óculos de proteção, capacete, bota, máscara,
+-- protetor auricular, cinto de segurança, colete, avental...). Só reclassifica
+-- quem ainda está com a categoria padrão "material" — se você corrigir um
+-- produto manualmente depois, rodar este script de novo não desfaz a correção
+-- (a não ser que a categoria dele volte a ser "material"). Revise a lista
+-- depois de rodar: é uma identificação automática, pode errar.
+update produtos
+set categoria = 'epi'
+where categoria = 'material'
+  and nome ilike any (array[
+    '%luva%',
+    '%óculos%', '%oculos%',
+    '%protetor auricular%', '%abafador%', '%plug auricular%',
+    '%máscara%', '%mascara%', '%respirador%',
+    '%capacete%',
+    '%bota%', '%botina%',
+    '%cinto de segurança%', '%cinto de seguranca%', '%trava-queda%', '%trava queda%',
+    '%colete%',
+    '%avental%',
+    '%capa de chuva%', '%capa impermeável%', '%capa impermeavel%',
+    '%perneira%',
+    '%viseira%', '%protetor facial%',
+    '%epi%'
+  ]);
+
 -- Segurança: como o site usa uma senha única de acesso (definida no próprio
 -- site) em vez de login individual do Supabase, liberamos a chave "anon"
 -- para ler/escrever nessas duas tabelas. Isso é suficiente para o uso

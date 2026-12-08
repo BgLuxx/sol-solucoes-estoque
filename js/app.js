@@ -11,7 +11,10 @@
     historicoOffset: 0,
     historicoTemMais: true,
     depositoAtual: null,
+    categoriaFiltro: "",
   };
+
+  const CATEGORIA_LABEL = { material: "Material", epi: "EPI", outro: "Outro" };
 
   const fmtDataHora = (iso) => {
     const d = new Date(iso);
@@ -317,19 +320,22 @@
 
   function renderTabelaProdutos() {
     const busca = (document.getElementById("estoque-busca").value || "").toLowerCase();
-    const linhas = state.produtos.filter(
-      (p) => p.nome.toLowerCase().includes(busca) || p.sku.toLowerCase().includes(busca)
-    );
+    const linhas = state.produtos.filter((p) => {
+      const bateBusca = p.nome.toLowerCase().includes(busca) || p.sku.toLowerCase().includes(busca);
+      const bateCategoria = !state.categoriaFiltro || p.categoria === state.categoriaFiltro;
+      return bateBusca && bateCategoria;
+    });
     const body = document.getElementById("produtos-body");
     if (!linhas.length) {
-      body.innerHTML = '<tr><td colspan="5" class="muted">Nenhum produto encontrado.</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="muted">Nenhum produto encontrado.</td></tr>';
       return;
     }
     const temOutroDeposito =
       (window.DEPOSITOS || []).filter((d) => d !== state.depositoAtual).length > 0;
     body.innerHTML = linhas
-      .map(
-        (p) => `
+      .map((p) => {
+        const categoria = p.categoria || "material";
+        return `
       <tr>
         <td>${
           p.foto
@@ -338,6 +344,7 @@
         }</td>
         <td>${p.sku}</td>
         <td>${escapeHtml(p.nome)}</td>
+        <td><span class="badge cat-${categoria}">${CATEGORIA_LABEL[categoria] || categoria}</span></td>
         <td>${
           p.quantidade <= ESTOQUE_BAIXO_LIMITE
             ? `<span class="qtd-baixa">${p.quantidade}</span>`
@@ -352,8 +359,8 @@
           }
           <button class="link-btn danger" data-del="${p.id}">Excluir</button>
         </td>
-      </tr>`
-      )
+      </tr>`;
+      })
       .join("");
 
     body.querySelectorAll("[data-edit]").forEach((btn) =>
@@ -416,7 +423,12 @@
 
   // ---------------- IMPRIMIR / BAIXAR LISTA DE ESTOQUE ----------------
   function imprimirListaProdutos() {
-    const linhas = [...state.produtos].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    const linhas = [...state.produtos].sort((a, b) => {
+      const catA = a.categoria || "material";
+      const catB = b.categoria || "material";
+      if (catA !== catB) return catA.localeCompare(catB, "pt-BR");
+      return a.nome.localeCompare(b.nome, "pt-BR");
+    });
     const dataStr = new Date().toLocaleDateString("pt-BR");
     const win = window.open("", "_blank");
     if (!win) {
@@ -424,17 +436,19 @@
       return;
     }
     const linhasHtml = linhas
-      .map(
-        (p, i) => `
+      .map((p, i) => {
+        const categoria = p.categoria || "material";
+        return `
       <tr>
         <td>${i + 1}</td>
         <td>${escapeHtml(p.sku)}</td>
         <td>${escapeHtml(p.nome)}</td>
+        <td>${CATEGORIA_LABEL[categoria] || categoria}</td>
         <td class="qtd">${p.quantidade}</td>
         <td class="vazio"></td>
         <td class="vazio"></td>
-      </tr>`
-      )
+      </tr>`;
+      })
       .join("");
     win.document.write(`<!DOCTYPE html>
 <html lang="pt-BR">
@@ -458,7 +472,7 @@
   <p class="sub">Impresso em ${dataStr} · ${linhas.length} produto(s)</p>
   <table>
     <thead>
-      <tr><th>#</th><th>SKU</th><th>Produto</th><th>Qtd. no sistema</th><th>Contagem física</th><th>Diferença</th></tr>
+      <tr><th>#</th><th>SKU</th><th>Produto</th><th>Categoria</th><th>Qtd. no sistema</th><th>Contagem física</th><th>Diferença</th></tr>
     </thead>
     <tbody>${linhasHtml}</tbody>
   </table>
@@ -541,6 +555,7 @@
       e.preventDefault();
       const nome = document.getElementById("produto-nome").value.trim();
       const quantidade = parseInt(document.getElementById("produto-quantidade").value, 10);
+      const categoria = document.getElementById("produto-categoria").value;
       if (!nome || isNaN(quantidade)) return;
 
       const submitBtn = form.querySelector("button[type=submit]");
@@ -548,6 +563,7 @@
       const { data, error } = await inserirProdutoComSku({
         nome,
         quantidade,
+        categoria,
         foto: novaFotoProduto,
         deposito: state.depositoAtual,
       });
@@ -560,12 +576,23 @@
       setFeedback(msg, `Produto "${data.nome}" cadastrado com SKU ${data.sku}.`, true);
       form.reset();
       document.getElementById("produto-quantidade").value = "0";
+      document.getElementById("produto-categoria").value = "material";
       novaFotoProduto = null;
       document.getElementById("produto-foto-preview").hidden = true;
       await carregarProdutos();
     });
 
     document.getElementById("estoque-busca").addEventListener("input", renderTabelaProdutos);
+
+    document.querySelectorAll("#estoque-categoria-filtro [data-categoria]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.categoriaFiltro = btn.dataset.categoria;
+        document
+          .querySelectorAll("#estoque-categoria-filtro [data-categoria]")
+          .forEach((b) => b.classList.toggle("active", b === btn));
+        renderTabelaProdutos();
+      });
+    });
   }
 
   // ---------------- EDITAR / EXCLUIR PRODUTO ----------------
@@ -577,6 +604,7 @@
     if (!p) return;
     document.getElementById("edit-id").value = p.id;
     document.getElementById("edit-nome").value = p.nome;
+    document.getElementById("edit-categoria").value = p.categoria || "material";
 
     editFotoValor = undefined;
     document.getElementById("edit-foto").value = "";
@@ -611,7 +639,8 @@
       e.preventDefault();
       const id = document.getElementById("edit-id").value;
       const nome = document.getElementById("edit-nome").value.trim();
-      const patch = { nome };
+      const categoria = document.getElementById("edit-categoria").value;
+      const patch = { nome, categoria };
       if (editFotoValor !== undefined) patch.foto = editFotoValor;
       const { error } = await state.supabase.from("produtos").update(patch).eq("id", id);
       if (error) {
